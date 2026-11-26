@@ -1,10 +1,12 @@
 package business;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+
+import fileCreatorsLohrmann.ConcreteReaderCreator;
+import fileCreatorsLohrmann.ReaderCreatorLohrmann;
+import fileCreatorsLohrmann.ReaderProductLohrmann;
 
 public class StadtfuehrungenModel {
 	private Stadtfuehrung stadtfuehrung;
@@ -18,11 +20,13 @@ public class StadtfuehrungenModel {
 	}
 
 	public void leseAusDatei(String typ) throws IOException {
-		BufferedReader ein = new BufferedReader(new FileReader("Stadtfuehrung.csv"));
-		String[] zeile = ein.readLine().split(";");
+		ReaderCreatorLohrmann creator = new ConcreteReaderCreator();
+		ReaderProductLohrmann reader = creator.factoryMethod(typ);
+
+		String[] zeile = reader.leseAusDatei();
 		this.stadtfuehrung = new Stadtfuehrung(zeile[0], Integer.parseInt(zeile[1]), zeile[2],
 				Float.parseFloat(zeile[3]), zeile[4].split("_"));
-		ein.close();
+		reader.schliesseDatei();
 	}
 
 	public void schreibeStadtfuehrungenInCsvDatei() throws IOException {
