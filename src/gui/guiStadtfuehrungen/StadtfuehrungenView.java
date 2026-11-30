@@ -1,4 +1,4 @@
-package gui;
+package gui.guiStadtfuehrungen;
 
 //import java.io.BufferedReader;
 //import java.io.FileReader;
@@ -22,8 +22,9 @@ import javafx.scene.layout.Pane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import ownUtil.MeldungsfensterAnzeiger;
+import ownUtil.Observer;
 
-public class StadtfuehrungenView {
+public class StadtfuehrungenView implements Observer {
 	private StadtfuehrungenModel stadtfuehrungenModel;
 	private StadtfuehrungenControl stadtfuehrungenControl;
 
@@ -55,6 +56,7 @@ public class StadtfuehrungenView {
 			StadtfuehrungenControl stadtfuehrungenControl) {
 		this.stadtfuehrungenControl = stadtfuehrungenControl;
 		this.stadtfuehrungenModel = stadtfuehrungenModel;
+		this.stadtfuehrungenModel.addObserver(this);
 
 		Scene scene = new Scene(this.pane, 700, 340);
 		primaryStage.setScene(scene);
@@ -63,7 +65,6 @@ public class StadtfuehrungenView {
 		this.initKomponenten();
 		this.initListener();
 	}
-
 
 	private void initKomponenten() {
 		// Labels
@@ -166,9 +167,9 @@ public class StadtfuehrungenView {
 
 	private void nehmeStadtfuehrungAuf() {
 		try {
-			stadtfuehrungenModel.setStadtfuehrung(new Stadtfuehrung(txtTitel.getText(), Integer.parseInt(txtIdentnummer.getText()),
-					txtKurzbeschreibung.getText(), Float.parseFloat(txtStartuhrzeit.getText()),
-					txtDaten.getText().split(";")));
+			stadtfuehrungenModel.setStadtfuehrung(new Stadtfuehrung(txtTitel.getText(),
+					Integer.parseInt(txtIdentnummer.getText()), txtKurzbeschreibung.getText(),
+					Float.parseFloat(txtStartuhrzeit.getText()), txtDaten.getText().split(";")));
 			zeigeInformationsfensterAn("Die Stadtfuehrung wurde aufgenommen!");
 		} catch (Exception exc) {
 			zeigeFehlermeldungsfensterAn(exc.getMessage());
@@ -183,14 +184,18 @@ public class StadtfuehrungenView {
 		}
 	}
 
-
-
 	void zeigeInformationsfensterAn(String meldung) {
 		new MeldungsfensterAnzeiger(AlertType.INFORMATION, "Information", meldung).zeigeMeldungsfensterAn();
 	}
 
 	void zeigeFehlermeldungsfensterAn(String meldung) {
 		new MeldungsfensterAnzeiger(AlertType.ERROR, "Fehler", meldung).zeigeMeldungsfensterAn();
+	}
+
+	@Override
+	public void update() {
+		zeigeStadtfuehrungenAn();
+
 	}
 
 }

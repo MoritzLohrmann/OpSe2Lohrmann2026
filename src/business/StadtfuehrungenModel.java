@@ -3,12 +3,29 @@ package business;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.Vector;
 
 import fileCreatorsLohrmann.ConcreteReaderCreator;
 import fileCreatorsLohrmann.ReaderCreatorLohrmann;
 import fileCreatorsLohrmann.ReaderProductLohrmann;
+import ownUtil.Observable;
+import ownUtil.Observer;
 
-public class StadtfuehrungenModel {
+public class StadtfuehrungenModel implements Observable {
+	private static StadtfuehrungenModel stadtfuehrungenModel;
+	private Vector<Observer> observers = new Vector<Observer>();
+
+	private StadtfuehrungenModel() {
+	}
+
+	public static StadtfuehrungenModel getInstance() {
+		if (stadtfuehrungenModel == null) {
+			stadtfuehrungenModel = new StadtfuehrungenModel();
+		}
+		return stadtfuehrungenModel;
+
+	}
+
 	private Stadtfuehrung stadtfuehrung;
 
 	public Stadtfuehrung getStadtfuehrung() {
@@ -17,6 +34,7 @@ public class StadtfuehrungenModel {
 
 	public void setStadtfuehrung(Stadtfuehrung stadtfuehrung) {
 		this.stadtfuehrung = stadtfuehrung;
+		notifyObservers();
 	}
 
 	public void leseAusDatei(String typ) throws IOException {
@@ -27,12 +45,31 @@ public class StadtfuehrungenModel {
 		this.stadtfuehrung = new Stadtfuehrung(zeile[0], Integer.parseInt(zeile[1]), zeile[2],
 				Float.parseFloat(zeile[3]), zeile[4].split("_"));
 		reader.schliesseDatei();
+		notifyObservers();
 	}
 
 	public void schreibeStadtfuehrungenInCsvDatei() throws IOException {
 		BufferedWriter aus = new BufferedWriter(new FileWriter("StadtfuehrungenAusgabe.csv", true));
 		aus.write(stadtfuehrung.gibStadtfuehrungZurueck(';'));
 		aus.close();
+	}
+
+	@Override
+	public void addObserver(ownUtil.Observer obs) {
+		this.observers.addElement(obs);
+	}
+
+	@Override
+	public void removeObserver(ownUtil.Observer obs) {
+		this.observers.removeElement(obs);
+
+	}
+
+	@Override
+	public void notifyObservers() {
+		for (Observer observer : this.observers) {
+			observer.update();
+		}
 	}
 
 }

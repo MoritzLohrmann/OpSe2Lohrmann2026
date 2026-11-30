@@ -1,4 +1,4 @@
-package gui;
+package gui.guiStadtfuehrungen;
 
 import java.io.IOException;
 import business.StadtfuehrungenModel;
@@ -9,7 +9,7 @@ public class StadtfuehrungenControl {
 	private StadtfuehrungenView stadtfuehrungenView;
 
 	public StadtfuehrungenControl(Stage primaryStage) {
-		this.stadtfuehrungenModel = new StadtfuehrungenModel();
+		this.stadtfuehrungenModel = StadtfuehrungenModel.getInstance();
 		this.stadtfuehrungenView = new StadtfuehrungenView(primaryStage, stadtfuehrungenModel, this);
 	}
 
