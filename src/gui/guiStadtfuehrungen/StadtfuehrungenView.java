@@ -157,17 +157,12 @@ public class StadtfuehrungenView implements Observer {
 				stadtfuehrungenControl.leseAusDatei("txt");
 			}
 		});
-		mnItmCsvExport.setOnAction(new EventHandler<ActionEvent>() {
-			@Override
-			public void handle(ActionEvent e) {
-				stadtfuehrungenControl.schreibeStadtfuehrungenInCsvDatei("csv");
-			}
-		});
+		mnItmCsvExport.setOnAction(e -> stadtfuehrungenControl.schreibeStadtfuehrungenInCsvDatei("csv"));
 	}
 
 	private void nehmeStadtfuehrungAuf() {
 		try {
-			stadtfuehrungenModel.setStadtfuehrung(new Stadtfuehrung(txtTitel.getText(),
+			stadtfuehrungenModel.addStadtfuehrung(new Stadtfuehrung(txtTitel.getText(),
 					Integer.parseInt(txtIdentnummer.getText()), txtKurzbeschreibung.getText(),
 					Float.parseFloat(txtStartuhrzeit.getText()), txtDaten.getText().split(";")));
 			zeigeInformationsfensterAn("Die Stadtfuehrung wurde aufgenommen!");
@@ -177,8 +172,12 @@ public class StadtfuehrungenView implements Observer {
 	}
 
 	private void zeigeStadtfuehrungenAn() {
-		if (stadtfuehrungenModel.getStadtfuehrung() != null) {
-			txtAnzeige.setText(stadtfuehrungenModel.getStadtfuehrung().gibStadtfuehrungZurueck(' '));
+		if (stadtfuehrungenModel.getStadtfuehrungen().size() > 0) {
+			StringBuffer text = new StringBuffer();
+			for (Stadtfuehrung stadtfuehrung : stadtfuehrungenModel.getStadtfuehrungen()) {
+				text.append(stadtfuehrung.gibStadtfuehrungZurueck(' ') + "\n");
+			}
+			txtAnzeige.setText(text.toString());
 		} else {
 			zeigeInformationsfensterAn("Bisher wurde keine Stadtfuehrung aufgenommen!");
 		}

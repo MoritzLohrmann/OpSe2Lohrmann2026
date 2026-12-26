@@ -1,5 +1,6 @@
 package gui.guiStadttourismus;
 
+import business.Stadtfuehrung;
 import business.StadtfuehrungenModel;
 import javafx.event.*;
 import javafx.scene.Scene;
@@ -28,7 +29,7 @@ public class StadttourismusView implements Observer{
 		primaryStage.setTitle("Anzeige von stadttouristischen " + "Angeboten");
 		primaryStage.show();
 		this.stadttourismusControl = stadttourismusControl;
-		this.stadtfuehrungenModel = StadtfuehrungenModel.getInstance();
+		this.stadtfuehrungenModel = stadtfuehrungenModel;
 		this.stadtfuehrungenModel.addObserver(this);
 		this.initKomponenten();
 		this.initListener();
@@ -65,8 +66,12 @@ public class StadttourismusView implements Observer{
 	}
 
 	public void zeigeStadtfuehrungenAn() {
-		if (stadtfuehrungenModel.getStadtfuehrung() != null) {
-			txtAnzeigeStadtfuehrungen.setText(stadtfuehrungenModel.getStadtfuehrung().gibStadtfuehrungZurueck(' '));
+		if (stadtfuehrungenModel.getStadtfuehrungen().size() > 0) {
+			StringBuffer text = new StringBuffer();
+			for (Stadtfuehrung stadtfuehrung : stadtfuehrungenModel.getStadtfuehrungen()) {
+				text.append(stadtfuehrung.gibStadtfuehrungZurueck(' ') + "\n");
+			}
+			txtAnzeigeStadtfuehrungen.setText(text.toString());
 		} else {
 			zeigeInformationsfensterAn("Bisher wurde keine Stadtführung aufgenommen!");
 		}

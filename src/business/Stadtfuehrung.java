@@ -1,20 +1,25 @@
 package business;
 
+import java.util.ArrayList;
+
 public class Stadtfuehrung {
 	
     private String titel;
     private int identnummer;
     private String kurzbeschreibung;
     private float startuhrzeit;
-    private String[] daten;
+    private ArrayList<String> daten;
     
     public Stadtfuehrung(String titel, int identnummer, String kurzbeschreibung,
        	float startuhrzeit, String[] daten){
+    	if (daten == null) {
+    		throw new IllegalArgumentException("Darf nicht null sein");
+    	}
     	this.titel = titel;
       	this.identnummer = identnummer;
        	this.kurzbeschreibung = kurzbeschreibung;
        	this.startuhrzeit = startuhrzeit;
-       	this.daten = daten;
+       	this.setDatenAusStringArray(daten);
     }
 
 	public String getTitel() {
@@ -49,21 +54,28 @@ public class Stadtfuehrung {
 		this.startuhrzeit = startuhrzeit;
 	}
 
-	public String[] getDaten() {
+	public ArrayList<String> getDaten() {
 		return daten;
 	}
 
-	public void setDaten(String[] daten) {
+	public void setDaten(ArrayList<String> daten) {
 		this.daten = daten;
+	}
+
+	private void setDatenAusStringArray(String[] daten) {
+		this.daten = new ArrayList<String>();
+		for (int i = 0; i < daten.length; i++) {
+			this.daten.add(daten[i]);
+		}
 	}
 	
  	public String getDatenAlsString(char trenner) {
 		String ergebnis = "";
 		int i = 0;
-		for(i = 0; i < this.getDaten().length - 1; i++) {
-			ergebnis = ergebnis + this.getDaten()[i] + trenner; 
+		for(i = 0; i < this.getDaten().size() - 1; i++) {
+			ergebnis = ergebnis + this.getDaten().get(i) + trenner; 
 		}
-		return ergebnis	+ this.getDaten()[i];
+		return ergebnis	+ this.getDaten().get(i);
 	}
 	
 	public String gibStadtfuehrungZurueck(char trenner){

@@ -3,6 +3,7 @@ package business;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Vector;
 
 import fileCreatorsLohrmann.ConcreteReaderCreator;
@@ -14,6 +15,7 @@ import ownUtil.Observer;
 public class StadtfuehrungenModel implements Observable {
 	private static StadtfuehrungenModel stadtfuehrungenModel;
 	private Vector<Observer> observers = new Vector<Observer>();
+	private ArrayList<Stadtfuehrung> stadtfuehrungen = new ArrayList<Stadtfuehrung>();
 
 	private StadtfuehrungenModel() {
 	}
@@ -26,14 +28,12 @@ public class StadtfuehrungenModel implements Observable {
 
 	}
 
-	private Stadtfuehrung stadtfuehrung;
-
-	public Stadtfuehrung getStadtfuehrung() {
-		return stadtfuehrung;
+	public ArrayList<Stadtfuehrung> getStadtfuehrungen() {
+		return stadtfuehrungen;
 	}
 
-	public void setStadtfuehrung(Stadtfuehrung stadtfuehrung) {
-		this.stadtfuehrung = stadtfuehrung;
+	public void addStadtfuehrung(Stadtfuehrung stadtfuehrung) {
+		this.stadtfuehrungen.add(stadtfuehrung);
 		notifyObservers();
 	}
 
@@ -42,25 +42,27 @@ public class StadtfuehrungenModel implements Observable {
 		ReaderProductLohrmann reader = creator.factoryMethod(typ);
 
 		String[] zeile = reader.leseAusDatei();
-		this.stadtfuehrung = new Stadtfuehrung(zeile[0], Integer.parseInt(zeile[1]), zeile[2],
-				Float.parseFloat(zeile[3]), zeile[4].split("_"));
+		this.stadtfuehrungen.add(new Stadtfuehrung(zeile[0], Integer.parseInt(zeile[1]), zeile[2],
+				Float.parseFloat(zeile[3]), zeile[4].split("_")));
 		reader.schliesseDatei();
 		notifyObservers();
 	}
 
 	public void schreibeStadtfuehrungenInCsvDatei() throws IOException {
 		BufferedWriter aus = new BufferedWriter(new FileWriter("StadtfuehrungenAusgabe.csv", true));
-		aus.write(stadtfuehrung.gibStadtfuehrungZurueck(';'));
+		for (Stadtfuehrung stadtfuehrung : this.stadtfuehrungen) {
+			aus.write(stadtfuehrung.gibStadtfuehrungZurueck(';'));
+		}
 		aus.close();
 	}
 
 	@Override
-	public void addObserver(ownUtil.Observer obs) {
+	public void addObserver(Observer obs) {
 		this.observers.addElement(obs);
 	}
 
 	@Override
-	public void removeObserver(ownUtil.Observer obs) {
+	public void removeObserver(Observer obs) {
 		this.observers.removeElement(obs);
 
 	}
